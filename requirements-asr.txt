@@ -1,0 +1,10 @@
+# ASR evaluation (Whisper-small and Wav2Vec2-base-960h).
+# Includes the team's base requirements for data preparation and denoising.
+-r requirements.txt
+
+# Tested with Python 3.13, torch 2.13.0+cu130, transformers 5.14.1, jiwer 4.0.0, pytest 9.2.0.
+# For a CUDA build of torch, install it first from https://pytorch.org/get-started/locally/
+torch>=2.4
+transformers>=5.0,<6
+jiwer>=4.0,<5
+pytest>=8
