@@ -555,8 +555,9 @@ def _table(headers: Sequence[str], rows: Sequence[Sequence]) -> str:
 
 def _verdict(r, better: str = "lower") -> str:
     if not r.excludes_null:
-        return "no significant change"
-    return "improves" if (r.estimate < 0) == (better == "lower") else "worsens"
+        return "95% CI includes zero"
+    good = (r.estimate < 0) == (better == "lower")
+    return f"{'improves' if good else 'worsens'}; 95% CI excludes zero"
 
 
 def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.DataFrame,
@@ -602,6 +603,21 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
                      for nt in NOISE_TYPES for s in ("20", "10"))
     n_sig_hurt = sum(1 for _, _, r in sig[WHISPER] + sig[WAV2VEC2] if r.estimate > 0)
     n_sig_help = sum(1 for _, _, r in sig[WHISPER] + sig[WAV2VEC2] if r.estimate < 0)
+    # Cell-level denoising comparisons: 18 separate CIs with no multiplicity correction, so they are
+    # described as exploratory ("nominal CI excludes zero"), not as confirmed effects.
+    short_name = {WHISPER: "Whisper", WAV2VEC2: "Wav2Vec2"}
+    n_sig_cells = n_sig_help + n_sig_hurt
+    sig_models = [m for m in MODELS if sig[m]]
+    sig_where = (f", all for {short_name[sig_models[0]]}" if len(sig_models) == 1
+                 else "" if not sig_models
+                 else " (" + ", ".join(f"{short_name[m]}: {len(sig[m])}" for m in sig_models) + ")")
+    sig_direction = ("" if n_sig_cells == 0
+                     else " In every such cell denoising lowered WER." if n_sig_hurt == 0
+                     else " In every such cell denoising raised WER." if n_sig_help == 0
+                     else f" Denoising lowered WER in {n_sig_help} of these cells and raised it in {n_sig_hurt}.")
+    exploratory_cells = (f"The nominal 95% confidence interval excluded zero in {n_sig_cells} of 18 "
+                         f"model × noise × SNR cells{sig_where}. These cell-level comparisons are exploratory "
+                         f"and were not corrected for multiple comparisons.{sig_direction}")
     max_overall_gain = max(-change(m).estimate for m in MODELS)
     both_babble = hardest_noise[WHISPER] == hardest_noise[WAV2VEC2] == "speech"
     ins = largest_insertions(preds["test"]).set_index("model")
@@ -623,8 +639,8 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
 
     a("## Key findings (test set)\n")
     a(f"- **Both models are accurate on clean speech.** WER is {_ci_pct(wc)} for {W} and {_ci_pct(vc)} for {V}; "
-      f"the difference ({_ci_pp(clean_diff)}) is "
-      f"{'not statistically significant' if not clean_diff.excludes_null else 'statistically significant'}.")
+      f"for the difference ({_ci_pp(clean_diff)}) the nominal 95% confidence interval "
+      f"{'includes zero' if not clean_diff.excludes_null else 'excludes zero'}.")
     a(f"- **{W} is far more robust to noise.** Averaged over all noise types and SNRs, noisy-speech WER is "
       f"{_ci_pct(wn)} for {W} versus {_ci_pct(vn)} for {V} "
       f"(difference {_ci_pp(mdiff('noisy'))}). Relative to clean speech, noise multiplies {W}'s WER by "
@@ -639,14 +655,14 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
     a(f"- **Denoising {'gives at most a small benefit' if max_overall_gain < 0.02 else 'helps'}.** Over all noisy "
       f"cells it changes WER by {_ci_pp(change(WHISPER))} for {W} ({_verdict(change(WHISPER))}) and "
       f"{_ci_pp(change(WAV2VEC2))} for {V} ({_verdict(change(WAV2VEC2))}). It never brings noisy WER back to "
-      f"clean WER. Across the 18 model x noise x SNR cells it helps significantly in {n_sig_help} and hurts "
-      f"significantly in {n_sig_hurt}.")
+      f"clean WER. {exploratory_cells}")
     a(f"- **Wav2Vec2 is {ratio.estimate:.1f}x faster.** RTF is {rtf[WHISPER].estimate:.4f} for {W} and "
       f"{rtf[WAV2VEC2].estimate:.4f} for {V} on one {cfg[WHISPER]['device_name']} GPU; both run far faster "
       "than real time.")
     a(f"- **The development set agrees on direction, not on exact levels** (Section 8): the model ranking matches "
       f"in {n_rank_agree} of 9 noisy cells and the direction of the denoising effect in {n_dn_agree} of 18 cells, "
-      f"and every disagreement is a cell where the test-set difference is not significant"
+      f"and in every disagreeing cell the nominal 95% confidence interval for the test-set difference "
+      f"includes zero"
       f"{'' if all_disagree_ns else ' (with exceptions listed in Section 8)'}. Absolute WERs differ because the "
       "development set uses different speakers and noise files.\n")
 
@@ -733,8 +749,8 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
     a(f"- **Uncertainty:** 95% percentile intervals from a **paired bootstrap** with {n_boot:,} replicates "
       f"(seed {seed}). Each replicate resamples utterance IDs with replacement and applies the same draw to "
       "both models and to every condition, noise type and SNR, so differences between models and between "
-      "noisy and denoised audio are paired comparisons on the same utterances. A difference is called "
-      "*significant* when its interval excludes zero.")
+      "noisy and denoised audio are paired comparisons on the same utterances. Intervals are nominal: "
+      "cell-level comparisons are exploratory and were not corrected for multiple comparisons.")
     a("- **Denoising change** = WER(denoised) - WER(noisy), in percentage points (pp); negative means "
       "denoising helps. **Relative change** = that difference / WER(noisy). **Model difference** = "
       f"WER({W}) - WER({V}); negative means {W} is more accurate.\n")
@@ -751,13 +767,21 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
          (f"Python {sess[WAV2VEC2].get('python')}, torch {sess[WAV2VEC2].get('torch')}, "
          f"transformers {sess[WAV2VEC2].get('transformers')}")],
         ["Code commit at test run", (f"`{sess[WHISPER].get('git_commit')}`"
-                                    f"{' (uncommitted changes present)' if sess[WHISPER].get('git_dirty') else ''}"),
+                                    f"{' (working tree dirty)' if sess[WHISPER].get('git_dirty') else ''}"),
          (f"`{sess[WAV2VEC2].get('git_commit')}`"
-         f"{' (uncommitted changes present)' if sess[WAV2VEC2].get('git_dirty') else ''}")],
+         f"{' (working tree dirty)' if sess[WAV2VEC2].get('git_dirty') else ''}")],
         ["Test run started (UTC)", sess[WHISPER].get("started_at"), sess[WAV2VEC2].get("started_at")],
     ]))
     a("\nSettings are stored in `results/asr/{dev,test}/predictions_*.run_info.json`; the analysis checks that "
       "they match every prediction row.\n")
+    dirty_models = [m for m in MODELS if sess[m].get("git_dirty")]
+    if dirty_models:
+        commits = sorted({str(sess[m].get("git_commit"))[:7] for m in dirty_models})
+        a(f"The run_info for {' and '.join(MODEL_LABELS[m] for m in dirty_models)} recorded commit "
+          f"{' / '.join(f'`{c}`' for c in commits)} and a dirty working tree (`git status --porcelain` was "
+          "non-empty). That flag is also set by generated or untracked files, such as result files written "
+          "during evaluation, so it does not by itself show that the tracked inference code differed from "
+          f"commit {' / '.join(f'`{c}`' for c in commits)}.\n")
 
     a("## 6. Results on the test set\n")
     a("### 6.1 Overall\n")
@@ -800,10 +824,17 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
     else:
         a(f"- The hardest noise type is {NOISE_LABELS[hardest_noise[WHISPER]].lower()} for {W} and "
           f"{NOISE_LABELS[hardest_noise[WAV2VEC2]].lower()} for {V}.")
-    a(f"- {W} is significantly more accurate than {V} in "
-      f"{sum(mdiff('noisy', nt, s).excludes_null and mdiff('noisy', nt, s).estimate < 0 for nt, s in cells)} of 9 "
-      f"noisy cells and significantly less accurate in "
-      f"{sum(mdiff('noisy', nt, s).excludes_null and mdiff('noisy', nt, s).estimate > 0 for nt, s in cells)}.\n")
+    n_md_w = sum(mdiff("noisy", nt, s).excludes_null and mdiff("noisy", nt, s).estimate < 0 for nt, s in cells)
+    n_md_v = sum(mdiff("noisy", nt, s).excludes_null and mdiff("noisy", nt, s).estimate > 0 for nt, s in cells)
+    if n_md_v == 0:
+        md_favour = ", favoring Whisper" if n_md_w else ""
+    elif n_md_w == 0:
+        md_favour = ", favoring Wav2Vec2"
+    else:
+        md_favour = f" ({n_md_w} favoring Whisper, {n_md_v} favoring Wav2Vec2)"
+    a(f"- The nominal paired-bootstrap 95% confidence interval for the WER difference excluded zero in "
+      f"{n_md_w + n_md_v} of 9 noisy cells{md_favour}. These cell-level comparisons are exploratory and were "
+      "not corrected for multiple comparisons.\n")
 
     a("### 6.3 Effect of denoising\n")
     a("![Denoising change](figures/denoising_wer_change.png)\n")
@@ -825,9 +856,10 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
     for m in MODELS:
         helps = [f"{NOISE_LABELS[nt].lower()} {s} dB ({_pp(r.estimate)})" for nt, s, r in sig[m] if r.estimate < 0]
         hurts = [f"{NOISE_LABELS[nt].lower()} {s} dB ({_pp(r.estimate)})" for nt, s, r in sig[m] if r.estimate > 0]
-        a(f"- **{MODEL_LABELS[m]}:** denoising significantly helps in {len(helps)} of 9 cells"
-          f"{': ' + ', '.join(helps) if helps else ''}; significantly hurts in {len(hurts)}"
-          f"{': ' + ', '.join(hurts) if hurts else ''}; the other cells show no significant change.")
+        a(f"- **{MODEL_LABELS[m]}:** the nominal 95% CI excludes zero with lower WER after denoising in "
+          f"{len(helps)} of 9 cells{': ' + ', '.join(helps) if helps else ''}; with higher WER in {len(hurts)}"
+          f"{': ' + ', '.join(hurts) if hurts else ''}; in the other cells the CI includes zero.")
+    a(f"- {exploratory_cells}")
     a(f"- Denoising never closes the gap to clean speech: after denoising, overall WER is still "
       f"{_pct(wd.estimate)} for {W} (clean {_pct(wc.estimate)}) and {_pct(vd.estimate)} for {V} "
       f"(clean {_pct(vc.estimate)}). Spectral gating removes steady noise energy but also distorts speech, and "
@@ -889,6 +921,9 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
     a(f"- **Sample size.** {n_test} test utterances from {preds['test']['speaker'].nunique()} speakers, one noise "
       "segment per utterance and noise type. The bootstrap resamples utterances, not speakers or noise files, "
       "so intervals may be somewhat too narrow if errors cluster by speaker or noise file.")
+    a("- **Many cell-level comparisons.** Each model × noise × SNR cell has its own nominal 95% interval and no "
+      "correction for multiple comparisons was applied, so cell-level results are exploratory; the pooled "
+      "comparisons involve far fewer tests and are less affected.")
     a("- **One denoiser, one setting.** Only `noisereduce` spectral gating at `prop_decrease=0.8` was tested, "
       "and it was not tuned per model. Neural speech enhancement or source separation may behave differently.")
     a("- **One size per model family, greedy decoding.** Larger Whisper models, beam search, or a language "
@@ -929,10 +964,11 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
       f"{'.' if md_dis.empty else '; it differs in ' + _cells(md_dis) + '.'}")
     a(f"- The direction of the denoising change agrees in {n_dn_agree} of {len(dn)} model x noise x SNR cells"
       f"{'.' if dn_dis.empty else '; it differs in ' + _cells(dn_dis) + '.'}")
-    a(f"- {'None' if all_disagree_ns else 'Some'} of these disagreements involve a test-set difference that is "
-      "statistically significant, so none of the main conclusions rests on a cell where dev and test disagree."
+    a("- In every disagreeing cell the nominal 95% confidence interval for the test-set difference includes "
+      "zero, so none of the main conclusions rests on a cell where dev and test disagree."
       if all_disagree_ns else
-      "- Some disagreements involve a significant test-set difference; treat those cells with caution.")
+      "- In some disagreeing cells the nominal 95% confidence interval for the test-set difference excludes "
+      "zero; treat those cells with caution.")
     a("- All dev/test values are in `dev_test_comparison.csv`.\n")
 
     a("## 9. Practical recommendations\n")
@@ -944,8 +980,8 @@ def build_report(estimates: pd.DataFrame, metrics: pd.DataFrame, comparison: pd.
     a(f"2. **Choose {V} for clean, controlled audio when speed or compute matter.** On clean speech the two "
       f"models {clean_similarity}, "
       f"and {V} is about {ratio.estimate:.0f}x faster.")
-    a(f"3. **Do not rely on spectral-gating denoising as a fix.** It helped significantly in {n_sig_help} and hurt "
-      f"significantly in {n_sig_hurt} of 18 cells, and never restored clean accuracy. A noise-robust "
+    a(f"3. **Do not rely on spectral-gating denoising as a fix.** {exploratory_cells} Denoising never restored "
+      "clean accuracy. A noise-robust "
       "recogniser is worth more than a generic denoiser; any front-end enhancement should be evaluated with "
       "the recogniser that will actually use it.")
     a("4. **Treat competing speech as the critical case.** Babble at 0-10 dB is where both models fail most. "

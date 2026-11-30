@@ -4,12 +4,12 @@
 
 ## Key findings (test set)
 
-- **Both models are accurate on clean speech.** WER is 3.36% [2.80%, 3.93%] for Whisper-small and 3.54% [2.98%, 4.13%] for Wav2Vec2-base-960h; the difference (-0.18 pp [-0.76 pp, +0.38 pp]) is not statistically significant.
+- **Both models are accurate on clean speech.** WER is 3.36% [2.80%, 3.93%] for Whisper-small and 3.54% [2.98%, 4.13%] for Wav2Vec2-base-960h; for the difference (-0.18 pp [-0.76 pp, +0.38 pp]) the nominal 95% confidence interval includes zero.
 - **Whisper-small is far more robust to noise.** Averaged over all noise types and SNRs, noisy-speech WER is 7.52% [6.39%, 8.98%] for Whisper-small versus 23.74% [22.50%, 24.97%] for Wav2Vec2-base-960h (difference -16.22 pp [-17.51 pp, -14.87 pp]). Relative to clean speech, noise multiplies Whisper-small's WER by 2.2 and Wav2Vec2-base-960h's by 6.7.
 - **Competing speech (babble) is the hardest noise for both models.** At 0 dB SNR babble gives WER of 29.49% (Whisper-small) and 85.25% (Wav2Vec2-base-960h). With music or environmental noise at 10 dB and above, Whisper-small stays within 0.5 pp of its clean WER.
-- **Denoising gives at most a small benefit.** Over all noisy cells it changes WER by -0.08 pp [-1.25 pp, +0.66 pp] for Whisper-small (no significant change) and -1.48 pp [-1.81 pp, -1.17 pp] for Wav2Vec2-base-960h (improves). It never brings noisy WER back to clean WER. Across the 18 model x noise x SNR cells it helps significantly in 4 and hurts significantly in 0.
+- **Denoising gives at most a small benefit.** Over all noisy cells it changes WER by -0.08 pp [-1.25 pp, +0.66 pp] for Whisper-small (95% CI includes zero) and -1.48 pp [-1.81 pp, -1.17 pp] for Wav2Vec2-base-960h (improves; 95% CI excludes zero). It never brings noisy WER back to clean WER. The nominal 95% confidence interval excluded zero in 4 of 18 model × noise × SNR cells, all for Wav2Vec2. These cell-level comparisons are exploratory and were not corrected for multiple comparisons. In every such cell denoising lowered WER.
 - **Wav2Vec2 is 22.0x faster.** RTF is 0.0376 for Whisper-small and 0.0017 for Wav2Vec2-base-960h on one NVIDIA A10G GPU; both run far faster than real time.
-- **The development set agrees on direction, not on exact levels** (Section 8): the model ranking matches in 7 of 9 noisy cells and the direction of the denoising effect in 14 of 18 cells, and every disagreement is a cell where the test-set difference is not significant. Absolute WERs differ because the development set uses different speakers and noise files.
+- **The development set agrees on direction, not on exact levels** (Section 8): the model ranking matches in 7 of 9 noisy cells and the direction of the denoising effect in 14 of 18 cells, and in every disagreeing cell the nominal 95% confidence interval for the test-set difference includes zero. Absolute WERs differ because the development set uses different speakers and noise files.
 
 ## 1. The problem
 
@@ -53,7 +53,7 @@ Before scoring, every reference and every hypothesis from both models is passed 
 - **Character error rate:** `CER = (S_c + D_c + I_c) / N_c`, the same on characters (spaces included).
 - **Real-time factor:** `RTF = total inference seconds / total audio seconds`. Inference time covers feature extraction, the model and decoding, with CUDA synchronised before and after; reading the audio file is excluded. RTF < 1 is faster than real time; `1 / RTF` is the speed-up over real time.
 - **Corpus level:** all metrics sum errors (or seconds) over every utterance in a group before dividing; they are *not* averages of per-utterance rates. WER can exceed 100% because insertions are unbounded.
-- **Uncertainty:** 95% percentile intervals from a **paired bootstrap** with 2,000 replicates (seed 6312). Each replicate resamples utterance IDs with replacement and applies the same draw to both models and to every condition, noise type and SNR, so differences between models and between noisy and denoised audio are paired comparisons on the same utterances. A difference is called *significant* when its interval excludes zero.
+- **Uncertainty:** 95% percentile intervals from a **paired bootstrap** with 2,000 replicates (seed 6312). Each replicate resamples utterance IDs with replacement and applies the same draw to both models and to every condition, noise type and SNR, so differences between models and between noisy and denoised audio are paired comparisons on the same utterances. Intervals are nominal: cell-level comparisons are exploratory and were not corrected for multiple comparisons.
 - **Denoising change** = WER(denoised) - WER(noisy), in percentage points (pp); negative means denoising helps. **Relative change** = that difference / WER(noisy). **Model difference** = WER(Whisper-small) - WER(Wav2Vec2-base-960h); negative means Whisper-small is more accurate.
 
 ## 5. Setup
@@ -64,10 +64,12 @@ Before scoring, every reference and every hypothesis from both models is passed 
 | Device | cuda:0 (NVIDIA A10G) | cuda:0 (NVIDIA A10G) |
 | Precision / batch size | torch.float32 / 1 | torch.float32 / 1 |
 | Software | Python 3.13.14, torch 2.13.0+cu130, transformers 5.14.1 | Python 3.13.14, torch 2.13.0+cu130, transformers 5.14.1 |
-| Code commit at test run | `74d7bc1a5a09228677106adc2ef13f74b65d0f60` (uncommitted changes present) | `74d7bc1a5a09228677106adc2ef13f74b65d0f60` (uncommitted changes present) |
+| Code commit at test run | `74d7bc1a5a09228677106adc2ef13f74b65d0f60` (working tree dirty) | `74d7bc1a5a09228677106adc2ef13f74b65d0f60` (working tree dirty) |
 | Test run started (UTC) | 2026-11-30T17:13:35+00:00 | 2026-11-30T17:45:43+00:00 |
 
 Settings are stored in `results/asr/{dev,test}/predictions_*.run_info.json`; the analysis checks that they match every prediction row.
+
+The run_info for Whisper-small and Wav2Vec2-base-960h recorded commit `74d7bc1` and a dirty working tree (`git status --porcelain` was non-empty). That flag is also set by generated or untracked files, such as result files written during evaluation, so it does not by itself show that the tracked inference code differed from commit `74d7bc1`.
 
 ## 6. Results on the test set
 
@@ -104,7 +106,7 @@ Clean-speech reference: Whisper-small 3.36%, Wav2Vec2-base-960h 3.54%. Confidenc
 - Wav2Vec2-base-960h degrades steeply: its worst cell is babble (competing speech) at 0 dB (85.25%), and it already loses accuracy with babble at 20 dB (8.05% vs 3.54% clean).
 - Whisper-small stays within one percentage point of its clean WER in 5 of the 6 cells at 20 and 10 dB; its worst cell is babble (competing speech) at 0 dB (29.49%).
 - For both models the hardest noise type is babble: competing speech has the same spectral and temporal structure as the target speech, so the models cannot simply ignore it.
-- Whisper-small is significantly more accurate than Wav2Vec2-base-960h in 7 of 9 noisy cells and significantly less accurate in 0.
+- The nominal paired-bootstrap 95% confidence interval for the WER difference excluded zero in 7 of 9 noisy cells, favoring Whisper. These cell-level comparisons are exploratory and were not corrected for multiple comparisons.
 
 ### 6.3 Effect of denoising
 
@@ -112,29 +114,30 @@ Clean-speech reference: Whisper-small 3.36%, Wav2Vec2-base-960h 3.54%. Confidenc
 
 | Noise | SNR | Model | Noisy WER | Denoised WER | Absolute change [95% CI] | Relative change [95% CI] | Verdict |
 |---|---|---|---|---|---|---|---|
-| Babble (competing speech) | 20 dB | Whisper-small | 3.56% | 3.88% | +0.32 pp [-0.13 pp, +0.95 pp] | +8.9% [-3.8%, +28.5%] | no significant change |
-| Babble (competing speech) | 20 dB | Wav2Vec2-base-960h | 8.05% | 6.06% | -2.00 pp [-2.80 pp, -1.26 pp] | -24.8% [-32.5%, -16.8%] | improves |
-| Babble (competing speech) | 10 dB | Whisper-small | 4.83% | 4.92% | +0.09 pp [-0.31 pp, +0.46 pp] | +1.9% [-5.9%, +10.1%] | no significant change |
-| Babble (competing speech) | 10 dB | Wav2Vec2-base-960h | 30.55% | 28.78% | -1.77 pp [-2.67 pp, -1.00 pp] | -5.8% [-8.6%, -3.3%] | improves |
-| Babble (competing speech) | 0 dB | Whisper-small | 29.49% | 27.96% | -1.53 pp [-11.86 pp, +4.89 pp] | -5.2% [-30.4%, +20.5%] | no significant change |
-| Babble (competing speech) | 0 dB | Wav2Vec2-base-960h | 85.25% | 84.72% | -0.53 pp [-1.72 pp, +0.69 pp] | -0.6% [-2.0%, +0.8%] | no significant change |
-| Music | 20 dB | Whisper-small | 3.66% | 3.38% | -0.29 pp [-1.06 pp, +0.16 pp] | -7.9% [-24.9%, +5.0%] | no significant change |
-| Music | 20 dB | Wav2Vec2-base-960h | 3.92% | 3.92% | +0.00 pp [-0.23 pp, +0.23 pp] | +0.0% [-5.7%, +6.0%] | no significant change |
-| Music | 10 dB | Whisper-small | 3.66% | 3.74% | +0.08 pp [-0.14 pp, +0.34 pp] | +2.1% [-3.9%, +9.5%] | no significant change |
-| Music | 10 dB | Wav2Vec2-base-960h | 6.59% | 6.27% | -0.32 pp [-0.78 pp, +0.12 pp] | -4.8% [-11.4%, +2.1%] | no significant change |
-| Music | 0 dB | Whisper-small | 7.60% | 8.04% | +0.44 pp [-0.11 pp, +0.94 pp] | +5.8% [-1.4%, +12.8%] | no significant change |
-| Music | 0 dB | Wav2Vec2-base-960h | 38.44% | 32.40% | -6.04 pp [-7.29 pp, -4.76 pp] | -15.7% [-18.3%, -12.9%] | improves |
-| Environmental noise | 20 dB | Whisper-small | 3.48% | 3.59% | +0.11 pp [-0.16 pp, +0.39 pp] | +3.0% [-4.4%, +11.7%] | no significant change |
-| Environmental noise | 20 dB | Wav2Vec2-base-960h | 3.95% | 4.21% | +0.26 pp [-0.06 pp, +0.58 pp] | +6.5% [-1.7%, +15.8%] | no significant change |
-| Environmental noise | 10 dB | Whisper-small | 3.88% | 3.95% | +0.08 pp [-0.17 pp, +0.32 pp] | +2.0% [-4.3%, +8.5%] | no significant change |
-| Environmental noise | 10 dB | Wav2Vec2-base-960h | 8.18% | 7.81% | -0.36 pp [-1.07 pp, +0.26 pp] | -4.4% [-12.1%, +3.4%] | no significant change |
-| Environmental noise | 0 dB | Whisper-small | 7.52% | 7.55% | +0.03 pp [-0.42 pp, +0.49 pp] | +0.4% [-5.4%, +6.7%] | no significant change |
-| Environmental noise | 0 dB | Wav2Vec2-base-960h | 28.77% | 26.19% | -2.57 pp [-4.13 pp, -1.05 pp] | -8.9% [-13.8%, -3.9%] | improves |
-| All noise types | all | Whisper-small | 7.52% | 7.45% | -0.08 pp [-1.25 pp, +0.66 pp] | -1.0% [-14.2%, +9.5%] | no significant change |
-| All noise types | all | Wav2Vec2-base-960h | 23.74% | 22.26% | -1.48 pp [-1.81 pp, -1.17 pp] | -6.2% [-7.5%, -5.0%] | improves |
+| Babble (competing speech) | 20 dB | Whisper-small | 3.56% | 3.88% | +0.32 pp [-0.13 pp, +0.95 pp] | +8.9% [-3.8%, +28.5%] | 95% CI includes zero |
+| Babble (competing speech) | 20 dB | Wav2Vec2-base-960h | 8.05% | 6.06% | -2.00 pp [-2.80 pp, -1.26 pp] | -24.8% [-32.5%, -16.8%] | improves; 95% CI excludes zero |
+| Babble (competing speech) | 10 dB | Whisper-small | 4.83% | 4.92% | +0.09 pp [-0.31 pp, +0.46 pp] | +1.9% [-5.9%, +10.1%] | 95% CI includes zero |
+| Babble (competing speech) | 10 dB | Wav2Vec2-base-960h | 30.55% | 28.78% | -1.77 pp [-2.67 pp, -1.00 pp] | -5.8% [-8.6%, -3.3%] | improves; 95% CI excludes zero |
+| Babble (competing speech) | 0 dB | Whisper-small | 29.49% | 27.96% | -1.53 pp [-11.86 pp, +4.89 pp] | -5.2% [-30.4%, +20.5%] | 95% CI includes zero |
+| Babble (competing speech) | 0 dB | Wav2Vec2-base-960h | 85.25% | 84.72% | -0.53 pp [-1.72 pp, +0.69 pp] | -0.6% [-2.0%, +0.8%] | 95% CI includes zero |
+| Music | 20 dB | Whisper-small | 3.66% | 3.38% | -0.29 pp [-1.06 pp, +0.16 pp] | -7.9% [-24.9%, +5.0%] | 95% CI includes zero |
+| Music | 20 dB | Wav2Vec2-base-960h | 3.92% | 3.92% | +0.00 pp [-0.23 pp, +0.23 pp] | +0.0% [-5.7%, +6.0%] | 95% CI includes zero |
+| Music | 10 dB | Whisper-small | 3.66% | 3.74% | +0.08 pp [-0.14 pp, +0.34 pp] | +2.1% [-3.9%, +9.5%] | 95% CI includes zero |
+| Music | 10 dB | Wav2Vec2-base-960h | 6.59% | 6.27% | -0.32 pp [-0.78 pp, +0.12 pp] | -4.8% [-11.4%, +2.1%] | 95% CI includes zero |
+| Music | 0 dB | Whisper-small | 7.60% | 8.04% | +0.44 pp [-0.11 pp, +0.94 pp] | +5.8% [-1.4%, +12.8%] | 95% CI includes zero |
+| Music | 0 dB | Wav2Vec2-base-960h | 38.44% | 32.40% | -6.04 pp [-7.29 pp, -4.76 pp] | -15.7% [-18.3%, -12.9%] | improves; 95% CI excludes zero |
+| Environmental noise | 20 dB | Whisper-small | 3.48% | 3.59% | +0.11 pp [-0.16 pp, +0.39 pp] | +3.0% [-4.4%, +11.7%] | 95% CI includes zero |
+| Environmental noise | 20 dB | Wav2Vec2-base-960h | 3.95% | 4.21% | +0.26 pp [-0.06 pp, +0.58 pp] | +6.5% [-1.7%, +15.8%] | 95% CI includes zero |
+| Environmental noise | 10 dB | Whisper-small | 3.88% | 3.95% | +0.08 pp [-0.17 pp, +0.32 pp] | +2.0% [-4.3%, +8.5%] | 95% CI includes zero |
+| Environmental noise | 10 dB | Wav2Vec2-base-960h | 8.18% | 7.81% | -0.36 pp [-1.07 pp, +0.26 pp] | -4.4% [-12.1%, +3.4%] | 95% CI includes zero |
+| Environmental noise | 0 dB | Whisper-small | 7.52% | 7.55% | +0.03 pp [-0.42 pp, +0.49 pp] | +0.4% [-5.4%, +6.7%] | 95% CI includes zero |
+| Environmental noise | 0 dB | Wav2Vec2-base-960h | 28.77% | 26.19% | -2.57 pp [-4.13 pp, -1.05 pp] | -8.9% [-13.8%, -3.9%] | improves; 95% CI excludes zero |
+| All noise types | all | Whisper-small | 7.52% | 7.45% | -0.08 pp [-1.25 pp, +0.66 pp] | -1.0% [-14.2%, +9.5%] | 95% CI includes zero |
+| All noise types | all | Wav2Vec2-base-960h | 23.74% | 22.26% | -1.48 pp [-1.81 pp, -1.17 pp] | -6.2% [-7.5%, -5.0%] | improves; 95% CI excludes zero |
 
-- **Whisper-small:** denoising significantly helps in 0 of 9 cells; significantly hurts in 0; the other cells show no significant change.
-- **Wav2Vec2-base-960h:** denoising significantly helps in 4 of 9 cells: babble (competing speech) 20 dB (-2.00 pp), babble (competing speech) 10 dB (-1.77 pp), music 0 dB (-6.04 pp), environmental noise 0 dB (-2.57 pp); significantly hurts in 0; the other cells show no significant change.
+- **Whisper-small:** the nominal 95% CI excludes zero with lower WER after denoising in 0 of 9 cells; with higher WER in 0; in the other cells the CI includes zero.
+- **Wav2Vec2-base-960h:** the nominal 95% CI excludes zero with lower WER after denoising in 4 of 9 cells: babble (competing speech) 20 dB (-2.00 pp), babble (competing speech) 10 dB (-1.77 pp), music 0 dB (-6.04 pp), environmental noise 0 dB (-2.57 pp); with higher WER in 0; in the other cells the CI includes zero.
+- The nominal 95% confidence interval excluded zero in 4 of 18 model × noise × SNR cells, all for Wav2Vec2. These cell-level comparisons are exploratory and were not corrected for multiple comparisons. In every such cell denoising lowered WER.
 - Denoising never closes the gap to clean speech: after denoising, overall WER is still 7.45% for Whisper-small (clean 3.36%) and 22.26% for Wav2Vec2-base-960h (clean 3.54%). Spectral gating removes steady noise energy but also distorts speech, and it cannot separate a competing talker from the target talker.
 
 ### 6.4 Speed
@@ -166,6 +169,7 @@ Whisper-small's worst record (noisy, babble (competing speech), 0 dB) produced 2
 - **Artificially mixed noise.** Noise was added digitally to clean studio-quality audiobook recordings. Real noisy speech also has reverberation, microphone and codec effects, overlapping conversation, and speakers who raise their voices in noise (the Lombard effect). Absolute WERs in the field will differ; the relative comparisons are the more transferable result.
 - **Read speech from one corpus.** LibriSpeech is read English audiobook speech; spontaneous, accented or conversational speech is harder. Wav2Vec2-base-960h was fine-tuned on LibriSpeech itself, which favours it on the clean condition.
 - **Sample size.** 300 test utterances from 40 speakers, one noise segment per utterance and noise type. The bootstrap resamples utterances, not speakers or noise files, so intervals may be somewhat too narrow if errors cluster by speaker or noise file.
+- **Many cell-level comparisons.** Each model × noise × SNR cell has its own nominal 95% interval and no correction for multiple comparisons was applied, so cell-level results are exploratory; the pooled comparisons involve far fewer tests and are less affected.
 - **One denoiser, one setting.** Only `noisereduce` spectral gating at `prop_decrease=0.8` was tested, and it was not tuned per model. Neural speech enhancement or source separation may behave differently.
 - **One size per model family, greedy decoding.** Larger Whisper models, beam search, or a language model for Wav2Vec2 would change both accuracy and speed.
 - **Text normalisation choices.** Whisper's English normaliser was used without its British-to-American spelling map, identically for both models.
@@ -190,14 +194,14 @@ The development and test sets use different speakers, utterances and noise files
 - WER estimates for all 66 model x condition x noise x SNR groupings correlate at r = 0.992 between development (100 utterances) and test (300 utterances).
 - The model ranking under noise is the same in 7 of 9 noisy cells; it differs in music 20 dB (dev +0.05 pp, test -0.26 pp [-0.99 pp, +0.63 pp]), environmental noise 20 dB (dev +0.14 pp, test -0.47 pp [-1.16 pp, +0.21 pp]).
 - The direction of the denoising change agrees in 14 of 18 model x noise x SNR cells; it differs in Wav2Vec2-base-960h music 20 dB (dev -0.14 pp, test +0.00 pp [-0.23 pp, +0.23 pp]), Wav2Vec2-base-960h babble (competing speech) 0 dB (dev +1.76 pp, test -0.53 pp [-1.72 pp, +0.69 pp]), Whisper-small music 20 dB (dev +0.00 pp, test -0.29 pp [-1.06 pp, +0.16 pp]), Whisper-small environmental noise 20 dB (dev -0.09 pp, test +0.11 pp [-0.16 pp, +0.39 pp]).
-- None of these disagreements involve a test-set difference that is statistically significant, so none of the main conclusions rests on a cell where dev and test disagree.
+- In every disagreeing cell the nominal 95% confidence interval for the test-set difference includes zero, so none of the main conclusions rests on a cell where dev and test disagree.
 - All dev/test values are in `dev_test_comparison.csv`.
 
 ## 9. Practical recommendations
 
 1. **Choose Whisper-small when audio may be noisy.** Its noisy-speech WER (7.52%) is about 3.2x lower than Wav2Vec2-base-960h's (23.74%), and with music or environmental noise at 10 dB SNR or above it stays within 0.5 pp of its clean WER.
 2. **Choose Wav2Vec2-base-960h for clean, controlled audio when speed or compute matter.** On clean speech the two models are statistically indistinguishable here, and Wav2Vec2-base-960h is about 22x faster.
-3. **Do not rely on spectral-gating denoising as a fix.** It helped significantly in 4 and hurt significantly in 0 of 18 cells, and never restored clean accuracy. A noise-robust recogniser is worth more than a generic denoiser; any front-end enhancement should be evaluated with the recogniser that will actually use it.
+3. **Do not rely on spectral-gating denoising as a fix.** The nominal 95% confidence interval excluded zero in 4 of 18 model × noise × SNR cells, all for Wav2Vec2. These cell-level comparisons are exploratory and were not corrected for multiple comparisons. In every such cell denoising lowered WER. Denoising never restored clean accuracy. A noise-robust recogniser is worth more than a generic denoiser; any front-end enhancement should be evaluated with the recogniser that will actually use it.
 4. **Treat competing speech as the critical case.** Babble at 0-10 dB is where both models fail most. Applications with overlapping talkers (meetings, call centres, public spaces) need close-talking microphones, speaker separation, or models trained for overlapped speech.
 5. **Guard against hallucinations when using Whisper-small.** Check output length against audio duration or use Whisper's compression-ratio and log-probability safeguards, especially for very noisy input.
 6. **Validate on your own audio.** These results use synthetic mixtures of read speech; collect a small labelled sample of real target-domain recordings before deployment.
