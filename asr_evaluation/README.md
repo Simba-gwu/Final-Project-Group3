@@ -4,6 +4,9 @@ This module measures how two pretrained speech recognition models handle backgro
 and whether denoising helps. It uses the audio built by `prepare_data.py` (LibriSpeech + MUSAN)
 and `audio_processing/` (noisereduce), and does not change either.
 
+**Final results:** [reports/asr/final_results.md](../reports/asr/final_results.md)
+(test-set findings, figures and 95% confidence intervals; see [Final analysis](#4-final-analysis) to regenerate it).
+
 ## Experiment design
 
 Each model transcribes every utterance in three conditions:
@@ -190,3 +193,33 @@ python -m asr_evaluation.evaluate_asr summarize \
 ```
 
 5,700 records per model. These are the numbers that go into the final report.
+
+### 4. Final analysis
+
+Once both models have complete dev and test predictions, build the report, tables and figures.
+This step only reads the saved predictions and `run_info.json` files; it runs no model and
+never changes `results/asr/`.
+
+```bash
+python -m asr_evaluation.analyze_results        # options: --n-boot 2000 --seed 6312 --reports-dir reports/asr
+python -m pytest tests/                         # offline tests, including the analysis
+```
+
+Before computing anything, it checks that:
+- both models have complete, paired results for both splits (1,900 dev and 5,700 test records each)
+- every model, condition, noise type, SNR and utterance is present for both models
+- the normalized references match between models
+- each `run_info.json` matches its prediction rows (model, split, full selection, normalizer, device, dtype, GPU)
+
+| Output (in `reports/asr/`) | Contents |
+|---|---|
+| `final_results.md` | The final report. The **test set gives the main conclusions**; the development set is used only to check consistency |
+| `final_metrics.csv` | Corpus-level WER, CER, RTF and substitution / deletion / insertion counts for every grouping, both splits |
+| `confidence_intervals.csv` | Paired bootstrap 95% CIs for WER and CER, absolute and relative denoising changes, Whisper − Wav2Vec2 differences, RTF and the speed ratio |
+| `dev_test_comparison.csv` | Dev and test estimates side by side, with whether they point the same way and whether their intervals overlap |
+| `figures/*.png` | Overall WER by condition, WER by SNR and noise type, denoising change, RTF comparison, dev vs test consistency |
+
+**Confidence intervals** use a paired bootstrap: each of 2,000 replicates (seed 6312) resamples
+utterance IDs with replacement. The same draw is applied to both models and to every condition,
+noise type and SNR, so model differences and noisy-vs-denoised changes are compared on the same
+utterances. The same seed always gives identical numbers.
