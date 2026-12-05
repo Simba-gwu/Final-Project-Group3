@@ -21,4 +21,15 @@ Simba's ASR pipeline supplies the predictions, scoring and final report. This in
 
 The integration review passed all 74 existing tests. All 15,200 saved prediction rows were independently rescored with jiwer using their normalized transcripts, matching the stored word and character edit counts. Re-running the analysis with the existing 2,000-bootstrap configuration reproduced all three report CSVs and the report text exactly. Streamlit checks covered the initial view, WER/CER toggle, dev/test switches, noise/SNR selections, the insertion outlier, and audio path resolution. Audio widget checks used temporary synthetic files, which are excluded from this package. The original audio and model inference were unavailable for independent verification.
 
-The integrated branch was prepared locally as `srujitha-evaluation-streamlit`. GitHub PR #2 still needs merging through an authenticated GitHub account. Once PR #2 is merged, add `app.py`, `requirements-demo.txt` and `DEMO_README.md` from this package to a new branch in your existing clone, commit and push it, then open the integration PR. Audio stays outside git.
+The dashboard integration is submitted in PR #3 from `srujitha-streamlit` into `main`. PR #2, which supplies the ASR predictions and analysis, has already been merged. Team members can review this branch and follow the setup commands above to run the dashboard. Audio is generated locally through the setup pipeline and stays outside git.
+
+## Reproduce the dashboard smoke test
+
+From the repository root with the Python environment activated, run
+
+```bash
+python -m pip install -r requirements-demo.txt pytest
+python -m pytest tests/test_streamlit_smoke.py -q
+```
+
+Expected result is `3 passed`. These checks use Streamlit's `AppTest` to execute `app.py` with the committed predictions. They cover all three tabs, test and development results, charts, metrics, transcript controls, download controls, and the missing-audio messages. A separate check creates three temporary synthetic audio fixtures and verifies that the clean, noisy and denoised players load. The fixtures are automatically removed by pytest. The smoke test requires no dataset downloads or model inference. Listening quality and browser media playback are checked manually.
