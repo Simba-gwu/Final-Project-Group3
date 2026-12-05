@@ -37,7 +37,7 @@ def validate_audio(audio, sample_rate):
         raise ValueError("Audio contains invalid numerical values.")
 
 
-def denoise_file(input_path, output_path):
+def denoise_file(input_path, output_path, prop_decrease=PROP_DECREASE):
     """Denoise one audio file and save a separate output."""
 
     input_path = Path(input_path)
@@ -56,7 +56,7 @@ def denoise_file(input_path, output_path):
         y=audio,
         sr=sample_rate,
         stationary=STATIONARY,
-        prop_decrease=PROP_DECREASE
+        prop_decrease=prop_decrease
     )
 
     # Preserve output as float32 WAV
