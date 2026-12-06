@@ -101,14 +101,22 @@ Result: VALIDATION PASSED.
 
 ## 6. Test-set separation
 
-A separate 30-utterance test-split pilot was generated earlier. It is retained as a pilot only and must not be used to select the denoising strength.
+A separate 30-utterance test-split pilot was generated earlier. It was not used to choose the denoising strength. The comparison of strengths 0.5, 0.8, and 1.0 was performed on development data only; the held-out test set was not used for this selection.
 
-The development sample should be used to compare strengths and finalize the setting. The test split must remain reserved for final evaluation after the setting is frozen.
+After the development comparison retained the shared setting of `prop_decrease=0.8`, the primary ASR evaluation used that frozen setting for its held-out test results. Those primary results are documented in [reports/asr/final_results.md](asr/final_results.md).
 
-## 7. ASR evaluation handoff
+## 7. Completed ASR strength comparison
 
-ASR evaluation has not yet been completed for this strength comparison. No claim is made that 0.5, 0.8, or 1.0 is the best setting.
+The matched ASR comparison has now been completed using the saved development predictions for both Whisper Small and Wav2Vec2 Base 960h. The analysis is documented in [reports/denoising_strength/strength_results.md](denoising_strength/strength_results.md).
 
-Simbarashe should evaluate all three strengths on the same matched development sample and report WER, CER, and appropriate statistical comparisons.
+The comparison covered 30 development utterances from 23 speakers, across three noise types and three SNR levels (270 matched noisy mixtures per strength). The two models were evaluated at each of the three strengths, and the analysis used a paired speaker-cluster bootstrap with 10,000 replicates (seed 6312).
 
-The existing ASR evaluator was not modified as part of this contribution.
+| Denoising strength | Mean WER across both models | Change relative to 0.8 [95% CI] | Meets the pre-specified selection rule? |
+|---:|---:|---:|---|
+| 0.5 | 17.22% | +0.03 pp [-0.47 pp, +0.48 pp] | No |
+| **0.8** | **17.19%** | Reference | **Retained** |
+| 1.0 | 21.59% | +4.40 pp [+3.03 pp, +5.64 pp] | No |
+
+The decision rule required an alternative to have both a lower equal-weight mean WER across the two models and a paired 95% confidence interval for the change entirely below zero. Neither alternative met both requirements, so the shared setting remains **`prop_decrease=0.8`**. Strength 0.5 reduced Whisper Small's WER but increased Wav2Vec2's WER; strength 1.0 increased WER for both models. The comparison is development-only and should not be described as a separate held-out test of the candidate strengths.
+
+The earlier handoff asking for the ASR strength comparison is superseded by these completed results. The main held-out test results using the retained 0.8 setting are reported separately in [reports/asr/final_results.md](asr/final_results.md).

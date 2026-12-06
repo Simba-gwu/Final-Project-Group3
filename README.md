@@ -17,12 +17,10 @@ The project uses **inference only**: neither model is trained or fine-tuned as p
 
 ## Team
 
-The project proposal lists the following group members:
-
 - **Vaishali Jayaram** — audio processing, denoising, SNR validation, and configurable denoising-strength experiment.
 - **Srujitha Devineni** — interactive Streamlit dashboard for exploring results and audio examples.
 - **Simbarashe Mpofu** — ASR inference, evaluation, and statistical analysis.
-- **Luca** — denoised-clean control experiment. Added a separate `denoised_clean` evaluation condition, matched-run validation, paired-bootstrap analysis, tests, and documentation. 
+- **Luca Guerra** — denoised-clean control experiment, matched-run validation, paired-bootstrap analysis, tests, and documentation.
 
 ## Data and experiment design
 
@@ -59,6 +57,8 @@ For each utterance, both models are evaluated on:
 3. **Denoised noisy** — the noisy mixture after audio denoising.
 
 This gives 1 clean, 9 noisy, and 9 denoised-noisy recordings per utterance. Per model, the experiment contains **1,900 development records** and **5,700 test records**.
+
+A separate **denoised-clean control** checks whether applying the denoiser to speech that is already clean changes recognition. This control is kept outside the main three-condition summaries. The currently committed control results are development-set results only; see the [denoised-clean control report](reports/asr/denoised_clean_control.md). They should not be interpreted as held-out test results.
 
 ## Models
 

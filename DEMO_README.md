@@ -19,9 +19,11 @@ Simba's ASR pipeline supplies the predictions, scoring and final report. This in
 
 ## Integration checks
 
-The integration review passed all 74 existing tests. All 15,200 saved prediction rows were independently rescored with jiwer using their normalized transcripts, matching the stored word and character edit counts. Re-running the analysis with the existing 2,000-bootstrap configuration reproduced all three report CSVs and the report text exactly. Streamlit checks covered the initial view, WER/CER toggle, dev/test switches, noise/SNR selections, the insertion outlier, and audio path resolution. Audio widget checks used temporary synthetic files, which are excluded from this package. The original audio and model inference were unavailable for independent verification.
+The dashboard integration is part of the repository's `main` branch. No separate feature branch is needed to run the demo.
 
-The dashboard integration is submitted in PR #3 from `srujitha-streamlit` into `main`. PR #2, which supplies the ASR predictions and analysis, has already been merged. Team members can review this branch and follow the setup commands above to run the dashboard. Audio is generated locally through the setup pipeline and stays outside git.
+The latest full-suite verification of the merged `main` branch (commit `9397fe1`, December 6, 2026) completed successfully: **142 tests passed** with `python -m pytest -q`. The dashboard-specific smoke tests use Streamlit's `AppTest` to cover the initial view, all three tabs, WER/CER controls, dev/test switches, noise/SNR selections, transcript examples, download controls, and missing-audio messages. A separate test creates temporary synthetic audio fixtures and verifies that the clean, noisy, and denoised players resolve their files; those fixtures are removed by pytest. Listening quality and browser media playback still require a manual check in the target browser.
+
+An earlier integration audit independently rescored the 15,200 prediction rows from the main ASR evaluation with jiwer and matched their stored word and character edit counts. Re-running the analysis with the configured 2,000-bootstrap procedure reproduced the main report outputs. This audit validated the saved predictions and dashboard integration; it did not rerun the original model inference. Audio datasets and generated WAV files remain local and are not committed to Git.
 
 ## Reproduce the dashboard smoke test
 
