@@ -1,0 +1,68 @@
+{
+  "config": {
+    "model_key": "whisper-small",
+    "model_id": "openai/whisper-small",
+    "revision_requested": "973afd24965f72e36ca33b3055d56a652f456b4d",
+    "resolved_commit": "973afd24965f72e36ca33b3055d56a652f456b4d",
+    "decoding": {
+      "language": "en",
+      "task": "transcribe",
+      "num_beams": 1,
+      "do_sample": false,
+      "return_timestamps": false,
+      "temperature_fallback": false
+    },
+    "device": "cuda:0",
+    "dtype": "torch.float32",
+    "device_name": "NVIDIA A10G",
+    "normalizer_id": "whisper-EnglishTextNormalizer/transformers-5.14.1/spelling-none",
+    "split": "dev",
+    "selection": "full",
+    "conditions": [
+      "denoised_noisy"
+    ],
+    "sample_rate": 16000,
+    "experiment": {
+      "name": "denoising_strength",
+      "manifest": "data/asr/denoising_strength_dev_manifest.csv",
+      "manifest_sha256": "d99869545af51a340dbef0c9ea06ad4845005f53f841f21fd11beec5c6240ef0",
+      "strengths": [
+        "0.5",
+        "0.8",
+        "1.0"
+      ],
+      "records": 810
+    }
+  },
+  "sessions": [
+    {
+      "started_at": "2026-12-06T02:59:44+00:00",
+      "python": "3.13.14",
+      "argv": [
+        "/home/ubuntu/group-3-asr-noise-robustness/asr_evaluation/evaluate_strength.py",
+        "run",
+        "--model",
+        "whisper-small"
+      ],
+      "model_key": "whisper-small",
+      "model_id": "openai/whisper-small",
+      "revision_requested": "973afd24965f72e36ca33b3055d56a652f456b4d",
+      "resolved_commit": "973afd24965f72e36ca33b3055d56a652f456b4d",
+      "dtype": "torch.float32",
+      "decoding": {
+        "language": "en",
+        "task": "transcribe",
+        "num_beams": 1,
+        "do_sample": false,
+        "return_timestamps": false,
+        "temperature_fallback": false
+      },
+      "torch": "2.13.0+cu130",
+      "transformers": "5.14.1",
+      "device": "cuda:0",
+      "device_name": "NVIDIA A10G",
+      "git_commit": "a69ae053c0d399fc1252e2c614f905732baadf45",
+      "git_dirty": true
+    }
+  ]
+}
