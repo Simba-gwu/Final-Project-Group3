@@ -1,0 +1,31 @@
+split,model,metric,n_utterances,estimand,condition,estimate,ci_low,ci_high,ci_excludes_zero
+dev,whisper-small,wer,100,rate,clean,0.032288698955365625,0.02256290020487785,0.04253500593612639,
+dev,whisper-small,wer,100,rate,denoised_clean,0.03418803418803419,0.024426380482964253,0.04469622750624873,
+dev,whisper-small,wer,100,change_abs,denoised_clean vs clean,0.001899335232668567,-0.0020084130147296282,0.006230866259078703,False
+dev,whisper-small,wer,100,substitutions_total,clean,52.0,,,
+dev,whisper-small,wer,100,substitutions_total,denoised_clean,56.0,,,
+dev,whisper-small,wer,100,deletions_total,clean,8.0,,,
+dev,whisper-small,wer,100,deletions_total,denoised_clean,8.0,,,
+dev,whisper-small,wer,100,insertions_total,clean,8.0,,,
+dev,whisper-small,wer,100,insertions_total,denoised_clean,8.0,,,
+dev,whisper-small,wer,100,utterances_worse,denoised_clean vs clean,5.0,,,
+dev,whisper-small,wer,100,utterances_better,denoised_clean vs clean,2.0,,,
+dev,whisper-small,wer,100,utterances_unchanged,denoised_clean vs clean,93.0,,,
+dev,whisper-small,cer,100,rate,clean,0.008835196538045438,0.006157724115635142,0.011611772993190758,
+dev,whisper-small,cer,100,rate,denoised_clean,0.010277677605481428,0.007038838739988803,0.013696155590102342,
+dev,whisper-small,cer,100,change_abs,denoised_clean vs clean,0.0014424810674359897,0.00010177906751070177,0.0029848588884796735,True
+dev,wav2vec2-base-960h,wer,100,rate,clean,0.026115859449192782,0.01739491262273929,0.035917521103203155,
+dev,wav2vec2-base-960h,wer,100,rate,denoised_clean,0.029914529914529916,0.02005689642038896,0.04067800398536175,
+dev,wav2vec2-base-960h,wer,100,change_abs,denoised_clean vs clean,0.003798670465337134,-0.000449665616763012,0.008185178023157606,False
+dev,wav2vec2-base-960h,wer,100,substitutions_total,clean,47.0,,,
+dev,wav2vec2-base-960h,wer,100,substitutions_total,denoised_clean,52.0,,,
+dev,wav2vec2-base-960h,wer,100,deletions_total,clean,5.0,,,
+dev,wav2vec2-base-960h,wer,100,deletions_total,denoised_clean,8.0,,,
+dev,wav2vec2-base-960h,wer,100,insertions_total,clean,3.0,,,
+dev,wav2vec2-base-960h,wer,100,insertions_total,denoised_clean,3.0,,,
+dev,wav2vec2-base-960h,wer,100,utterances_worse,denoised_clean vs clean,9.0,,,
+dev,wav2vec2-base-960h,wer,100,utterances_better,denoised_clean vs clean,4.0,,,
+dev,wav2vec2-base-960h,wer,100,utterances_unchanged,denoised_clean vs clean,87.0,,,
+dev,wav2vec2-base-960h,cer,100,rate,clean,0.0073025604038946985,0.005026607062345712,0.009814447464864266,
+dev,wav2vec2-base-960h,cer,100,rate,denoised_clean,0.007933645870897944,0.005458735484590379,0.010464769448770648,
+dev,wav2vec2-base-960h,cer,100,change_abs,denoised_clean vs clean,0.0006310854670032451,-0.0006057328529217096,0.0018858734095320094,False
