@@ -34,6 +34,10 @@ def _mix(split, u, nt, s):
 
 @pytest.fixture
 def inputs(tmp_path: Path) -> dict[str, Path]:
+    return make_inputs(tmp_path)
+
+
+def make_inputs(tmp_path: Path) -> dict[str, Path]:
     """A consistent miniature of the real inputs: sample, 0.5/1.0 metadata, 0.8 baseline, mixtures."""
     sample = pd.DataFrame([{"split": "dev", "utt_id": u, "speaker": u.split("-")[0], "noise_type": nt,
                             "snr_db": s, "path": _mix("dev", u, nt, s), "transcript": f"TEXT {u}"}
