@@ -22,6 +22,7 @@ The project proposal lists the following group members:
 - **Vaishali Jayaram** — audio processing, denoising, SNR validation, and configurable denoising-strength experiment.
 - **Srujitha Devineni** — interactive Streamlit dashboard for exploring results and audio examples.
 - **Simbarashe Mpofu** — ASR inference, evaluation, and statistical analysis.
+- - **Luca (GitHub: `lucag25`)** — denoised-clean control experiment. Added a separate `denoised_clean` evaluation condition, matched-run validation, paired-bootstrap analysis, tests, and documentation. 
 
 ## Data and experiment design
 
