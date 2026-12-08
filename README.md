@@ -58,7 +58,7 @@ For each utterance, both models are evaluated on:
 
 This gives 1 clean, 9 noisy, and 9 denoised-noisy recordings per utterance. Per model, the experiment contains **1,900 development records** and **5,700 test records**.
 
-A separate **denoised-clean control** checks whether applying the denoiser to speech that is already clean changes recognition. This control is kept outside the main three-condition summaries. The currently committed control results are development-set results only; see the [denoised-clean control report](reports/asr/denoised_clean_control.md). They should not be interpreted as held-out test results.
+A separate **denoised-clean control** checks whether applying the denoiser to already-clean speech changes recognition. This control is kept outside the main three-condition summaries. Results cover 100 development and 300 held-out test utterances per model at the selected denoising strength of 0.8. See the [denoised-clean control report](reports/asr/denoised_clean_control.md).
 
 ## Models
 
