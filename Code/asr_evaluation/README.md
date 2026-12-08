@@ -117,7 +117,7 @@ Record IDs look like `dev/clean/<utt_id>` or `dev/denoised_noisy/music/snr10/<ut
 
 ## How to run
 
-From the project root, after `setup_pipeline.sh` has built `data/prepared/` and `data/denoised/`:
+From the `Code/` directory, after `setup_pipeline.sh` has built `data/prepared/` and `data/denoised/`:
 
 ```bash
 pip install -r requirements-asr.txt

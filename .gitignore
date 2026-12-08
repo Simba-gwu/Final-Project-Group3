@@ -5,3 +5,9 @@ __pycache__/
 *.tar.gz
 *.zip
 *.log
+
+# Local-only result folders (backups, pilots, smoke runs); never commit
+/results/asr/dev/backups/
+/results/asr/pilot/
+/results/asr/test/backups/
+/results/denoising_strength/dev/smoke/

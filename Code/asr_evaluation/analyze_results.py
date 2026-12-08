@@ -15,7 +15,7 @@ and writes
   reports/asr/dev_test_comparison.csv  dev vs test estimates side by side
   reports/asr/figures/*.png
 
-Run from the project root:
+Run from the Code/ directory:
 
   python -m asr_evaluation.analyze_results
 

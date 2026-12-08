@@ -49,7 +49,7 @@ def test_audio_players_load_matching_files(tmp_path, monkeypatch):
     predictions = pd.read_csv(
         ROOT / "results/asr/dev/predictions_whisper-small.csv", keep_default_na=False,
     )
-    utterance = sorted(predictions.utt_id.unique())[0]
+    utterance = min(predictions.utt_id.unique())
     selected = predictions[
         (predictions.utt_id == utterance)
         & ((predictions.condition == "clean")

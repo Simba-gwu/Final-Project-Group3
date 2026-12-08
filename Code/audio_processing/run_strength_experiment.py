@@ -4,8 +4,7 @@ import numpy as np
 import pandas as pd
 import soundfile as sf
 
-from denoise import denoise_file
-
+from audio_processing.denoise import denoise_file
 
 MANIFEST = Path("manifests/dev_sample_30.csv")
 OUTPUT_ROOT = Path("data/denoising_strength_experiment_dev")

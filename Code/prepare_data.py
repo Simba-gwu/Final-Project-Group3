@@ -20,7 +20,7 @@ What this script does (all deterministic given --seed):
 
 Both ASR models then read exactly the same WAV files listed in the manifests.
 
-Run it from the project root: all paths in the manifests are relative to it.
+Run it from the Code/ directory: all paths in the manifests are relative to it.
 
 Usage:
   python prepare_data.py download --root data/raw            # optional, ~12 GB total

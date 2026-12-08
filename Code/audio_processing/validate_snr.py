@@ -4,7 +4,6 @@ import numpy as np
 import pandas as pd
 import soundfile as sf
 
-
 MANIFEST = Path("data/prepared/mixtures.csv")
 NOISE_MANIFEST = Path("data/prepared/musan_noise_files.csv")
 OUTPUT = Path("reports/audio_processing")
