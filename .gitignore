@@ -7,7 +7,7 @@ __pycache__/
 *.log
 
 # Local-only result folders (backups, pilots, smoke runs); never commit
-/results/asr/dev/backups/
-/results/asr/pilot/
-/results/asr/test/backups/
-/results/denoising_strength/dev/smoke/
+/Code/results/asr/dev/backups/
+/Code/results/asr/pilot/
+/Code/results/asr/test/backups/
+/Code/results/denoising_strength/dev/smoke/

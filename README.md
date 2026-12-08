@@ -22,9 +22,9 @@ On the held-out test set, Whisper Small was far more robust to noise (7.52% nois
 | Folder | Contents |
 |---|---|
 | [Code/](Code/) | All project code, tests, manifests, saved predictions, result tables, figures and the detailed [code README](Code/README.md) |
-| [Group-Proposal/](Group-Proposal/) | Project proposal: `Group-3-Proposal.pdf` (to be added) |
-| [Final-Group-Project-Report/](Final-Group-Project-Report/) | Final group report: [`Group-3-Final-Report.pdf`](Final-Group-Project-Report/Group-3-Final-Report.pdf) and the editable [`Group-3-Final-Report.docx`](Final-Group-Project-Report/Group-3-Final-Report.docx) |
-| [Final-Group-Presentation/](Final-Group-Presentation/) | Final presentation slides: `Group-3-Final-Presentation.pdf` (to be added) |
+| [Group-Proposal/](Group-Proposal/) | Project proposal: [`Group-3-Proposal.pdf`](Group-Proposal/Group-3-Proposal.pdf) |
+| [Final-Group-Project-Report/](Final-Group-Project-Report/) | Final group report: [`Group-3-Final-Report.pdf`](Final-Group-Project-Report/Group-3-Final-Report.pdf) |
+| `Final-Group-Presentation/` | Final presentation (pending; being prepared by a teammate): `Group-3-Final-Presentation.pptx` and `Group-3-Final-Presentation.pdf` |
 
 ## Running the code
 
@@ -56,8 +56,8 @@ The audio datasets and generated audio are not committed. To rebuild them (Libri
 │   ├── reports/                       # Result tables, reports and figures
 │   ├── tests/                         # Automated tests
 │   └── requirements*.txt, DATA_README.md, DEMO_README.md
-├── Group-Proposal/                    # Group-3-Proposal.pdf (to be added)
-├── Final-Group-Project-Report/        # Group-3-Final-Report.pdf and .docx
-├── Final-Group-Presentation/          # Group-3-Final-Presentation.pdf (to be added)
+├── Group-Proposal/                    # Group-3-Proposal.pdf
+├── Final-Group-Project-Report/        # Group-3-Final-Report.pdf
+├── Final-Group-Presentation/          # Group-3-Final-Presentation.pptx and .pdf (pending)
 └── vaishali-jayaram-individual-project/  # Individual project materials (Vaishali Jayaram)
 ```
