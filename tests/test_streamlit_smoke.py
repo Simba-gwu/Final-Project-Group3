@@ -21,7 +21,7 @@ def test_dashboard_views_and_controls(split, tmp_path, monkeypatch):
     assert [tab.label for tab in app.tabs] == [
         "Results", "Listen & compare", "Methods & downloads"
     ]
-    has_control = split == "dev"
+    has_control = (ROOT / f"results/asr/{split}/predictions_whisper-small_denoised_clean.csv").is_file()
     expected_charts = 5 if has_control else 4
     expected_metrics = 16 if has_control else 12
     assert len(app.get("plotly_chart")) == expected_charts
@@ -103,7 +103,7 @@ def test_additional_comparisons_match_saved_results(metric, tmp_path, monkeypatc
             np.testing.assert_allclose(actual_control["Change (pp)"], 100 * expected_control.estimate)
             np.testing.assert_allclose(actual_control["95% CI lower (pp)"], 100 * expected_control.ci_low)
             np.testing.assert_allclose(actual_control["95% CI upper (pp)"], 100 * expected_control.ci_high)
-            assert set(actual_control.Utterances) == {100}
+            assert set(actual_control.Utterances) == {100 if split == "dev" else 300}
             assert any(item.value == "Denoised clean" for item in app.subheader)
             strength_table_index = 2
         np.testing.assert_allclose(app.dataframe[strength_table_index].value["Change (pp)"], expected_strength)
