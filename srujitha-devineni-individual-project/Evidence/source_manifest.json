@@ -1,0 +1,11 @@
+{
+  "source_repository": "https://github.com/Simba-gwu/Final-Project-Group3",
+  "source_commit": "af797e2a7967cc0b2ede50c38f749659d7e9836c",
+  "snapshot_files": {
+    "app.py": "8c6379760869b8c3d584943cdd47992950ab7d0c9c5a63f5fb8582788a2877e7",
+    "requirements-demo.txt": "8a20cf685cd1dac8200b40a5923d03a26d82acff10e1bccd6d5f64fcc6ed6bdd",
+    "DEMO_README.md": "8ab56fc2b2355728e63c6102be81f5316a3082496a408ae21fd13f35e9e861f5",
+    "tests/test_streamlit_smoke.py": "cb0dd74ae4a3a158dc2211f235ed03af9af798d307a71be4580c477a42cf1af4"
+  },
+  "note": "These are byte-for-byte copies of the integrated contribution at this commit. Shared analysis modules and model predictions remain dependencies in the team repository."
+}
