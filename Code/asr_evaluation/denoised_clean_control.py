@@ -21,7 +21,7 @@ Outputs (reports/asr/):
 Uncertainty uses the same paired bootstrap as analyze_results (utterances resampled with replacement,
 same seed and replicate count), applied to both conditions at once.
 
-Run from the project root:
+Run from the Code/ directory:
   python -m asr_evaluation.denoised_clean_control
 """
 
@@ -31,7 +31,6 @@ import argparse
 import json
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 from asr_evaluation import analyze_results as an
@@ -152,11 +151,11 @@ def _pp(x: float) -> str:
 def write_markdown(results: pd.DataFrame, worst: dict[str, pd.DataFrame], path: Path,
                    n_boot: int, seed: int) -> None:
     lines = ["# Denoised-clean control", "",
-             "Does the denoiser (noisereduce spectral gating, same settings as the denoised-noisy condition) "
-             "hurt recognition when there is no noise? Each model transcribed the denoised version of every "
-             "clean recording; the table compares it with the original clean recording on the same utterances.",
-             "", f"95% intervals: paired bootstrap over utterances, {n_boot:,} replicates, seed {seed}. "
-             "Change = denoised clean - clean, in percentage points (pp); positive means denoising hurt.", ""]
+             ("Does the denoiser (noisereduce spectral gating, same settings as the denoised-noisy condition) "
+              "hurt recognition when there is no noise? Each model transcribed the denoised version of every "
+              "clean recording; the table compares it with the original clean recording on the same utterances."),
+             "", (f"95% intervals: paired bootstrap over utterances, {n_boot:,} replicates, seed {seed}. "
+                  "Change = denoised clean - clean, in percentage points (pp); positive means denoising hurt."), ""]
     for split in ("test", "dev"):
         s = results[results.split == split]
         if s.empty:
@@ -184,8 +183,9 @@ def write_markdown(results: pd.DataFrame, worst: dict[str, pd.DataFrame], path: 
         lines += ["## Test utterances most affected by denoising", "",
                   "Listen to these first: `data/raw/...` (clean) against `data/denoised/clean/test/<utt_id>.wav`.", ""]
         for model, w in worst.items():
-            lines += [f"**{an.MODEL_LABELS[model]}**", "", "| Utterance | Extra word errors | Clean transcript | "
-                      "Denoised clean transcript |", "|---|---|---|---|"]
+            lines += [f"**{an.MODEL_LABELS[model]}**", "",
+                      ("| Utterance | Extra word errors | Clean transcript | "
+                       "Denoised clean transcript |"), "|---|---|---|---|"]
             for utt, r in w.iterrows():
                 clean_h = str(r["hypothesis_raw_clean"]).replace("|", "/")
                 den_h = str(r[f"hypothesis_raw_{CONTROL}"]).replace("|", "/")

@@ -16,7 +16,7 @@ Metrics are corpus-level WER and CER (with substitution / deletion / insertion
 counts) and RTF = total inference seconds / total audio seconds, reported by
 model, split, condition, noise type and SNR.
 
-Run from the project root (manifest paths are relative to it):
+Run from the Code/ directory (manifest paths are relative to it):
 
   python -m asr_evaluation.evaluate_asr manifest  --split dev
   python -m asr_evaluation.evaluate_asr run       --model whisper-small --split dev --pilot-per-cell 5

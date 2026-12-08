@@ -21,14 +21,21 @@ Denoised files are written separately.
 - process_dataset.py: Processes clean and noisy audio and creates metadata.
 - validate_snr.py: Independently validates achieved SNR against target SNR.
 - visualize_audio.py: Generates waveform and spectrogram comparisons.
+- run_strength_experiment.py: Denoises the 270 development mixtures in
+  manifests/dev_sample_30.csv at prop_decrease 0.5 and 1.0 for the strength experiment.
 
 ## Run
 
-From the project root:
+From the `Code/` directory:
 
     python -m audio_processing.process_dataset
     python -m audio_processing.validate_snr
     python -m audio_processing.visualize_audio
+
+Denoising-strength experiment (development sample only; writes
+data/denoising_strength_experiment_dev/):
+
+    python -m audio_processing.run_strength_experiment
 
 ## Output locations
 
@@ -77,7 +84,7 @@ dataset preparation, and audio denoising.
 
 ### Setup
 
-From the project root:
+From the `Code/` directory:
 
     python3 -m venv asr-env
     source asr-env/bin/activate

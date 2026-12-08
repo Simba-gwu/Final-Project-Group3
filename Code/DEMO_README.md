@@ -1,8 +1,9 @@
 # Evaluation and Streamlit demo
 
-From the repository root, using Python 3.11 or newer, run
+Using Python 3.11 or newer, run the dashboard from the `Code/` directory (starting at the repository root):
 
 ```bash
+cd Code
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-demo.txt
@@ -11,7 +12,7 @@ python -m streamlit run app.py
 
 The app validates the committed predictions using the existing analysis code. It offers test and development results, corpus WER/CER charts, denoising changes, timing summaries, paired transcript examples and CSV/report downloads. Each model uses the same recordings and normalized references.
 
-For audio playback, copy the team's existing `data/` directory into the repository, or enter its parent folder in the app's Audio project folder field. Paths must match the `audio_path` column of the predictions. `ASR_AUDIO_ROOT` can also set the initial parent folder. The tables and transcripts work while audio files are absent.
+For audio playback, place the team's existing `data/` directory inside `Code/` (as `Code/data/`), or enter the folder that contains `data/` in the app's Audio project folder field. Paths must match the `audio_path` column of the predictions. `ASR_AUDIO_ROOT` can also set the initial parent folder. The tables and transcripts work while audio files are absent.
 
 For a presentation, open Results on the test split, compare overall WER, then select competing speech and inspect the SNR curve. Open Listen & compare and choose `1995-1826-0023`, competing speech and 0 dB to inspect the Whisper insertion outlier. Compare its clean, noisy and denoised outputs. Use another utterance for a typical example. Retain all recordings in aggregate scores.
 
@@ -21,13 +22,13 @@ Simba's ASR pipeline supplies the predictions, scoring and final report. This in
 
 The dashboard integration is part of the repository's `main` branch. No separate feature branch is needed to run the demo.
 
-The latest full-suite verification of the merged `main` branch (commit `9397fe1`, December 6, 2026) completed successfully: **142 tests passed** with `python -m pytest -q`. The dashboard-specific smoke tests use Streamlit's `AppTest` to cover the initial view, all three tabs, WER/CER controls, dev/test switches, noise/SNR selections, transcript examples, download controls, and missing-audio messages. A separate test creates temporary synthetic audio fixtures and verifies that the clean, noisy, denoised-noisy and denoised-clean players resolve their files; those fixtures are removed by pytest. Listening quality and browser media playback still require a manual check in the target browser.
+The full suite was last verified on December 8, 2026, in the final submission layout: **144 tests passed** with `python -m pytest -q`, run from `Code/` with both `requirements-asr.txt` and `requirements-demo.txt` installed. The dashboard-specific smoke tests use Streamlit's `AppTest` to cover the initial view, all three tabs, WER/CER controls, dev/test switches, noise/SNR selections, transcript examples, download controls, and missing-audio messages. A separate test creates temporary synthetic audio fixtures and verifies that the clean, noisy, denoised-noisy and denoised-clean players resolve their files; those fixtures are removed by pytest. Listening quality and browser media playback still require a manual check in the target browser.
 
 An earlier integration audit independently rescored the 15,200 prediction rows from the main ASR evaluation with jiwer and matched their stored word and character edit counts. Re-running the analysis with the configured 2,000-bootstrap procedure reproduced the main report outputs. This audit validated the saved predictions and dashboard integration; it did not rerun the original model inference. Audio datasets and generated WAV files remain local and are not committed to Git.
 
 ## Reproduce the dashboard smoke test
 
-From the repository root with the Python environment activated, run
+From the `Code/` directory with the Python environment activated, run
 
 ```bash
 python -m pip install -r requirements-demo.txt pytest

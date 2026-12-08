@@ -7,10 +7,9 @@ Processes clean and noisy audio without modifying original files.
 
 from pathlib import Path
 
-import numpy as np
 import noisereduce as nr
+import numpy as np
 import soundfile as sf
-
 
 SAMPLE_RATE = 16000
 

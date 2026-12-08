@@ -1,9 +1,9 @@
 from pathlib import Path
 
-import pandas as pd
-import numpy as np
-import soundfile as sf
 import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import soundfile as sf
 from scipy.signal import spectrogram
 
 MANIFEST = pd.read_csv("data/prepared/mixtures.csv")
